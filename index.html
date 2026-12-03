@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Stress-test slides for color vision, projector washout, and viewing distance.">
+  <title>SlideSight — Classroom slide stress test</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="js/vision.js"></script>
+  <script defer src="js/samples.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="wordmark" href="#main"><span class="brand-mark" aria-hidden="true"></span>SlideSight</a>
+      <a class="help-link" href="#about">How it works</a>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <div class="intro">
+      <h1>Put your slide to the test.</h1>
+      <p>See how your presentation holds up under color blindness, projector glare, and back-row viewing.</p>
+    </div>
+
+    <div class="workspace">
+      <section class="editor" aria-labelledby="compare-heading">
+        <div class="section-heading">
+          <h2 id="compare-heading">Slide comparison</h2>
+          <div class="stage-tools" role="group" aria-label="Image and inspection tools">
+            <label class="button upload" for="file-input">
+              <span aria-hidden="true">↑</span> Upload image
+              <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
+            </label>
+            <button id="heatmap-toggle" class="button" type="button" aria-pressed="false" aria-describedby="heatmap-legend"><span class="risk-dot" aria-hidden="true"></span>Risk Heatmap</button>
+            <button id="probe-toggle" class="button" type="button" aria-pressed="false" aria-controls="probe-panel">2-Point Eyedropper</button>
+          </div>
+        </div>
+
+        <div class="samples" role="group" aria-label="Sample slides">
+          <button type="button" data-sample="chart" aria-pressed="true">Red-Green Chart</button>
+          <button type="button" data-sample="lecture" aria-pressed="false">Pastel Lecture Slide</button>
+          <button type="button" data-sample="poster" aria-pressed="false">Crowded Poster</button>
+        </div>
+
+        <section class="panel conditions" aria-labelledby="conditions-heading">
+          <div class="section-heading">
+            <h2 id="conditions-heading">Viewing conditions</h2>
+            <button id="worst-case" type="button" class="button preset">Worst-Case Classroom</button>
+          </div>
+          <div class="condition-fields">
+            <label for="vision">Vision Mode
+              <select id="vision">
+                <option value="normal">Normal</option>
+                <option value="protanopia">Protanopia</option>
+                <option value="deuteranopia">Deuteranopia</option>
+                <option value="tritanopia">Tritanopia</option>
+                <option value="achromatopsia">Achromatopsia</option>
+              </select>
+            </label>
+            <label for="projector">Projector Washout
+              <select id="projector">
+                <option value="dark">Dark Room</option>
+                <option value="lit">Lit Classroom</option>
+                <option value="glare">Bright Glare</option>
+              </select>
+            </label>
+            <label for="distance">Viewing Distance
+              <select id="distance">
+                <option value="front">Front Row</option>
+                <option value="mid">Mid Room</option>
+                <option value="back">Back Row</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <div id="stage" class="stage">
+          <div id="comparison" class="comparison">
+            <canvas id="preview" width="960" height="540" aria-label="Slide preview with original on the left and simulation on the right">The slide comparison requires Canvas 2D.</canvas>
+            <span class="view-label original">Original</span>
+            <span class="view-label simulated">Simulated</span>
+            <div id="split-slider" class="split-slider" role="slider" tabindex="0" aria-label="Original and simulated split" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% original">
+              <span class="split-knob" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+        <div class="stage-meta">
+          <p id="image-status" role="status">Red-Green Chart · 960 × 540 px</p>
+          <p>Drop a PNG, JPG, or WebP onto the preview</p>
+        </div>
+        <p id="heatmap-legend" class="heatmap-legend" hidden>
+          <span><i aria-hidden="true"></i>Low contrast</span>
+          <span><i aria-hidden="true"></i>Severe contrast loss or colors merging</span>
+        </p>
+
+        <section id="probe-panel" class="panel probe-panel" aria-labelledby="probe-heading" hidden>
+          <div class="section-heading">
+            <h2 id="probe-heading">2-Point Eyedropper</h2>
+            <button id="reset-probe" class="button" type="button" disabled>Clear points</button>
+          </div>
+          <p id="probe-instructions" role="status">Click the preview to place Point A.</p>
+          <div id="probe-results" class="probe-results" aria-live="polite" hidden>
+            <table>
+              <caption>WCAG contrast for normal text</caption>
+              <thead><tr><th scope="col">View</th><th scope="col">Point A</th><th scope="col">Point B</th><th scope="col">Contrast</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Original</th><td id="original-a"></td><td id="original-b"></td><td id="original-ratio"></td></tr>
+                <tr><th scope="row">Simulated</th><td id="simulated-a"></td><td id="simulated-b"></td><td id="simulated-ratio"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <aside class="sidebar" aria-label="Slide audit">
+        <section class="panel scorecard" aria-labelledby="score-heading">
+          <h2 id="score-heading">Room Readiness Score</h2>
+          <div class="score-summary">
+            <div id="score-dial" class="score-dial">
+              <span><strong id="score">100</strong><small> / 100</small></span>
+            </div>
+            <p id="score-caption">Relative to your original slide</p>
+          </div>
+          <dl class="metrics">
+            <div class="metric"><dt id="contrast-label">Contrast Survival</dt><dd id="contrast-value">100%</dd><progress id="contrast-bar" max="100" value="100" aria-labelledby="contrast-label"></progress></div>
+            <div class="metric"><dt id="color-label">Color Distinctness Retention</dt><dd id="color-value">100%</dd><progress id="color-bar" max="100" value="100" aria-labelledby="color-label"></progress></div>
+            <div class="metric"><dt id="distance-label">Distance Detail Retention</dt><dd id="distance-value">100%</dd><progress id="distance-bar" max="100" value="100" aria-labelledby="distance-label"></progress></div>
+          </dl>
+          <div class="fixes">
+            <h3>Fix hints</h3>
+            <ul id="fix-hints"></ul>
+            <p id="no-hints">No significant losses under these conditions.</p>
+          </div>
+          <button id="export-audit" class="button export" type="button">Download Audit Card PNG <span aria-hidden="true">↓</span></button>
+          <p id="export-status" class="export-status" role="status" hidden></p>
+        </section>
+      </aside>
+    </div>
+
+    <details id="about" class="about">
+      <summary>How it works</summary>
+      <p>Drag the divider, or focus it and use the Left and Right arrow keys. The score averages contrast, color, and detail retention relative to your source. A high score means the selected conditions preserved those features.</p>
+      <p>The heatmap highlights problem edges on the simulated side. Use the eyedropper to sample the same two coordinates in both views. It uses the normal-text WCAG thresholds of 4.5:1 for AA and 7:1 for AAA.</p>
+      <p>SlideSight processes images locally in your browser. Supported uploads are PNG, JPG, and WebP.</p>
+    </details>
+  </main>
+</body>
+</html>
